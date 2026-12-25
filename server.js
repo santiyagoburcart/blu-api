@@ -163,10 +163,12 @@ app.get('/transactions/categories', raw(() => api.merchantCategories()));
 app.get('/transactions/hashtags', raw(() => api.transactionHashtags()));
 
 // One transaction by its receipt number (کد پیگیری). There is no lookup by
-// receipt, so this walks the history; `?pages=` bounds how far back it goes.
+// receipt, so this walks the history; `?pages=` bounds how far back it goes,
+// `?account=` picks the deposit (default: the personal one).
 app.get('/transactions/find/:code', wrap(async (req) => {
   const pages = Math.min(Number(req.query.pages) || 50, 500);
-  const row = await api.findTransaction(req.params.code, { pages });
+  const account = typeof req.query.account === 'string' ? req.query.account : undefined;
+  const row = await api.findTransaction(req.params.code, { pages, account });
   if (!row) return { error: 'no transaction with that receipt number', receipt: req.params.code };
   return D.transactionDetail(D.toJson(row));
 }));

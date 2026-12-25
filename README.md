@@ -116,7 +116,7 @@ Set `BLU_API_KEY` to require an `x-api-key` header on everything but `/health`.
 | GET | `/owner/:identifier` | owner lookup for a card or IBAN |
 | GET | `/transactions` | history; `?account=&page=&size=` |
 | GET | `/transactions/detail/:id` | one transaction by row id |
-| GET | `/transactions/find/:code` | one transaction by receipt number (کد پیگیری) |
+| GET | `/transactions/find/:code` | one transaction by receipt number (کد پیگیری); `?account=&pages=` |
 | GET | `/transactions/categories` | merchant categories |
 | GET | `/transactions/hashtags` | hashtags |
 | GET | `/payment-links` | business links and payments; `?count=` |
@@ -246,7 +246,8 @@ curl -s localhost:8088/transactions/find/249042
 {"receipt":"249042","type":"انتقال به کارت","amount":"۱۰٬۰۰۰ ریال", ...}
 ```
 
-`?pages=` bounds the walk (default 50, max 500). The receipt also appears in the
+`?pages=` bounds the walk (default 50, max 500). `?account=` searches another
+deposit (e.g. the business account); without it only the personal one is searched. The receipt also appears in the
 row's `description` as `شماره پیگیری`, next to the `شماره مرجع` reference number.
 
 ### Business profile (حساب تجاری)

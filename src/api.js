@@ -137,10 +137,13 @@ class Api {
   // Find a transaction by its receipt number (کد پیگیری). The gateway has no
   // lookup by receipt, so this walks the history a page at a time and asks for
   // the detail of each row until one matches. Returns null when nothing does.
-  async findTransaction(code, { pages = 50, size = 20 } = {}) {
+  // `account` searches one deposit's history (the business account), like `transactions()`.
+  async findTransaction(code, { pages = 50, size = 20, account } = {}) {
+    const query = account ? [P.msg(3, [P.msg(2, [P.msg(1, [P.str(1, account)])])])] : [];
     for (let page = 1; page <= pages; page++) {
       const res = await this._post('account/transaction/list/all', 'AccountTransactionListAllRequest', 'AccountTransactionListAllResponse', [
         P.msg(2, [P.num(1, size), P.num(2, page)]),
+        ...query,
       ]);
       const rows = P.all(res, 3);
       if (!rows.length) return null;
